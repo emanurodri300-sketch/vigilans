@@ -21,7 +21,7 @@ async function capturar() {
         formData.append('file', blob, 'captura.jpg');
 
         try {
-            const response = await fetch('http://192.168.100.182:8000/resolver', {
+            const response = await fetch(':8000/resolver', {
                 method: 'POST',
                 body: formData
             });
