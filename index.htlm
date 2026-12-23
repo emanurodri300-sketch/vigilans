@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Vigilance Móvil</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <video id="camara" autoplay playsinline style="width: 100%; height: auto;"></video>
+    <button onclick="capturar()">Capturar y Resolver</button>
+    <p id="resultado"></p>
+    <script src="app.js"></script>
+</body>
+</html>
