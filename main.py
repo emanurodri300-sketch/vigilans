@@ -12,7 +12,7 @@ from PIL import Image
 app = FastAPI()
 
 
-@app.post("/resolver")
+@app.post("/resolv")
 async def resolver(
     file: UploadFile = File(...),
     resumido: bool = Form(False),
