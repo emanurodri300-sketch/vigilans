@@ -1,50 +1,35 @@
-import io
-import os
-from fastapi import (
-    FastAPI,
-    UploadFile,
-    File,
-    Form,
-)
-from google import genai
+from fastapi import FastAPI, UploadFile, File
+import google.generativeai as genai
 from PIL import Image
+from io import BytesIO
 
 app = FastAPI()
 
 
-@app.post("/resolv")
-async def resolver(
-    file: UploadFile = File(...),
-    resumido: bool = Form(False),
-    por_partes: bool = Form(False),
-):
-  client = genai.Client(
-      api_key=os.environ.get("GEMINI_API_KEY")
-  )
+@app.get("/")
+def read_root():
+    return {"message": "Servidor activo"}
 
-  contents = await file.read()
-  image = Image.open(io.BytesIO(contents))
 
-  prompt = (
-      "Resuelve el ejercicio de la imagen."
-  )
-  if resumido:
-    prompt += (
-        " Sé muy breve, enfocado en copiar"
-        " directo al cuaderno."
+@app.post("/resol")
+async def resolver(file: UploadFile = File(...), resumido: bool = Form(False), por_partes: bool = Form(False)):
+    contents = await file.read()
+    image = Image.open(BytesIO(contents))
+
+    # Opcional: configurar api_key si no está en el entorno
+    # genai.configure(api_key="TU_KEY")
+
+    model = genai.GenerativeModel("gemini-2.5-flash")
+
+    prompt = (
+        "Resuelve el ejercicio de la imagen."
     )
-  else:
-    prompt += " Explica paso a paso con detalle."
+    if resumido:
+        prompt += " Explica paso a paso con detalle."
+    else:
+        prompt += " Sé directo al grano."
+    if por_partes:
+        prompt += " Responde por partes."
 
-  if por_partes:
-    prompt += (
-        "\nDivide la respuesta en párrafos o"
-        " líneas numeradas claras para dictar"
-        " por partes."
-    )
-
-  response = client.models.generate_content(
-      model="gemini-2.5-flash", contents=[image, prompt]
-  )
-
-  return {"respuesta": response.text}
+    response = model.generate_content([prompt, image])
+    return {"respuesta": response.text}
